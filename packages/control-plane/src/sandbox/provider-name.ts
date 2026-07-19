@@ -2,7 +2,7 @@
  * Sandbox backend selection utilities.
  */
 
-export type SandboxBackendName = "modal" | "daytona" | "vercel" | "opencomputer" | "e2b";
+export type SandboxBackendName = "modal" | "daytona" | "vercel" | "opencomputer" | "e2b" | "box";
 
 /**
  * Resolve the configured sandbox backend.
@@ -30,6 +30,10 @@ export function resolveSandboxBackendName(value: string | undefined): SandboxBac
 
   if (normalized === "e2b") {
     return "e2b";
+  }
+
+  if (normalized === "box") {
+    return "box";
   }
 
   throw new Error(`Unsupported SANDBOX_PROVIDER: ${value}`);

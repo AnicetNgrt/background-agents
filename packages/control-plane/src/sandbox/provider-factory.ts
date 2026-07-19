@@ -1,9 +1,17 @@
 import { createModalClient } from "./client";
+import { createBoxRestClient, DEFAULT_BOX_API_URL } from "./box-rest-client";
 import { createDaytonaRestClient } from "./daytona-rest-client";
 import { createE2BRestClient } from "./e2b-rest-client";
 import { createOpenComputerRestClient } from "./opencomputer-rest-client";
 import { resolveSandboxBackendName, type SandboxBackendName } from "./provider-name";
 import type { SandboxProvider } from "./provider";
+import {
+  createBoxProvider,
+  DEFAULT_BOX_NO_ENV,
+  DEFAULT_BOX_PREVIEW_DOMAIN,
+  DEFAULT_BOX_SANDBOX_TIMEOUT_SECONDS,
+  type BoxSandboxProvider,
+} from "./providers/box-provider";
 import { createDaytonaProvider, type DaytonaSandboxProvider } from "./providers/daytona-provider";
 import {
   createE2BProvider,
@@ -142,7 +150,32 @@ function createE2BProviderFromEnv(env: Env): E2BSandboxProvider {
   });
 }
 
+function createBoxProviderFromEnv(env: Env): BoxSandboxProvider {
+  if (!env.BOX_API_KEY) {
+    throw new Error("BOX_API_KEY is required when SANDBOX_PROVIDER=box");
+  }
+
+  const client = createBoxRestClient({
+    apiUrl: env.BOX_API_URL || DEFAULT_BOX_API_URL,
+    apiKey: env.BOX_API_KEY,
+    templateBoxId: env.BOX_TEMPLATE_BOX_ID,
+  });
+
+  return createBoxProvider(client, {
+    scmProvider: resolveScmProviderFromEnv(env.SCM_PROVIDER),
+    codeServerPasswordSecret: env.BOX_API_KEY,
+    sandboxTimeoutSeconds: parseNumericEnv(
+      "BOX_SANDBOX_TIMEOUT_SECONDS",
+      env.BOX_SANDBOX_TIMEOUT_SECONDS,
+      DEFAULT_BOX_SANDBOX_TIMEOUT_SECONDS
+    ),
+    noEnv: parseBooleanEnv("BOX_NO_ENV", env.BOX_NO_ENV, DEFAULT_BOX_NO_ENV),
+    previewDomain: env.BOX_PREVIEW_DOMAIN || DEFAULT_BOX_PREVIEW_DOMAIN,
+  });
+}
+
 export function createSandboxProviderFromEnv(env: Env, backend: "daytona"): DaytonaSandboxProvider;
+export function createSandboxProviderFromEnv(env: Env, backend: "box"): BoxSandboxProvider;
 export function createSandboxProviderFromEnv(env: Env, backend: "e2b"): E2BSandboxProvider;
 export function createSandboxProviderFromEnv(env: Env, backend: "modal"): ModalSandboxProvider;
 export function createSandboxProviderFromEnv(env: Env, backend: "vercel"): VercelSandboxProvider;
@@ -167,6 +200,8 @@ export function createSandboxProviderFromEnv(
       return createOpenComputerProviderFromEnv(env);
     case "e2b":
       return createE2BProviderFromEnv(env);
+    case "box":
+      return createBoxProviderFromEnv(env);
     case "modal":
       return createModalProviderFromEnv(env);
   }
