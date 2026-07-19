@@ -87,7 +87,7 @@ export interface Env {
   WORKER_URL?: string; // Base URL for the worker (for callbacks)
   WEB_APP_URL?: string; // Base URL for the web app (for PR links)
   CF_ACCOUNT_ID?: string; // Cloudflare account ID
-  SANDBOX_PROVIDER?: string; // "modal" (default), "daytona", "vercel", "opencomputer", or "e2b"
+  SANDBOX_PROVIDER?: string; // "modal" (default), "daytona", "vercel", "opencomputer", "e2b", or "box"
   MODAL_WORKSPACE?: string; // Modal workspace name
   MODAL_ENVIRONMENT?: string; // Modal environment name for dashboard URLs
   MODAL_ENVIRONMENT_WEB_SUFFIX?: string; // Modal environment web suffix for endpoint URLs
@@ -111,6 +111,13 @@ export interface Env {
   E2B_TEMPLATE_ID?: string; // Pre-built E2B template ID
   E2B_SANDBOX_TIMEOUT_SECONDS?: string; // Sandbox TTL in seconds; Hobby plans must set 3300
   E2B_AUTO_PAUSE?: string; // "true" (default) pauses on TTL expiry (resumable, auto-resumes) instead of killing
+
+  BOX_API_KEY?: string; // Ascii Box API key (Bearer auth + HMAC derivation)
+  BOX_API_URL?: string; // Ascii Box API base URL (default https://ascii.dev/api/box/v1)
+  BOX_TEMPLATE_BOX_ID?: string; // Optional template box (bx_...) forked per session; must contain the sandbox runtime
+  BOX_SANDBOX_TIMEOUT_SECONDS?: string; // Box TTL (auto-archive) in seconds; archive is a resumable stop
+  BOX_NO_ENV?: string; // "true" (default) withholds the Box account's secrets/credentials from sandboxes
+  BOX_PREVIEW_DOMAIN?: string; // Domain for per-port public URLs (default on.ascii.dev)
 
   // Sandbox lifecycle configuration
   SANDBOX_INACTIVITY_TIMEOUT_MS?: string; // Inactivity timeout in ms (default: 600000 = 10 min)
